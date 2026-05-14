@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urban UB — Paid Булан</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#0E0B07;--red:#C0392B;--gold:#C49830;--cream:#F4EFE3;--gray:#6B6460;--lgray:#D8D0C4;--white:#fff;--bg:#F9F6F0;--border:#E0D8CC}
+html{scroll-behavior:smooth}
+body{background:var(--ink);font-family:'Barlow',sans-serif;min-height:100vh}
+.hdr{background:var(--ink);padding:22px 40px;border-bottom:3px solid var(--red);display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.logo-u{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--cream);letter-spacing:4px}
+.logo-b{font-family:'Cormorant Garamond',serif;font-size:24px;font-style:italic;color:var(--gold)}
+.hdr-tag{margin-left:auto;background:var(--red);color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;padding:4px 12px;text-transform:uppercase}
+.progress{background:#1A1610;border-bottom:1px solid #2A2010;padding:0 40px;display:flex}
+.prog-step{padding:12px 20px;display:flex;align-items:center;gap:8px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;color:#444;text-transform:uppercase;border-bottom:2px solid transparent;transition:all .2s}
+.prog-step.done{color:var(--gold);border-bottom-color:var(--gold)}
+.prog-step.active{color:var(--cream);border-bottom-color:var(--red)}
+.prog-num{width:20px;height:20px;border-radius:50%;background:#333;color:#888;font-size:10px;font-weight:700;display:grid;place-items:center}
+.prog-step.done .prog-num{background:var(--gold);color:var(--ink)}
+.prog-step.active .prog-num{background:var(--red);color:var(--white)}
+.screen{display:none;animation:fadeIn .3s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.wrap{max-width:860px;margin:0 auto;padding:44px 20px 80px}
+.screen-title{font-family:'Cormorant Garamond',serif;font-size:34px;color:var(--cream);margin-bottom:8px;line-height:1.2}
+.screen-sub{font-size:14px;color:var(--gray);margin-bottom:36px;line-height:1.6}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cat-btn{background:#1A1610;border:1px solid #2A2010;padding:18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:all .18s;border-radius:2px}
+.cat-btn:hover{background:#251A0C;border-color:var(--gold)}
+.cat-btn.sel{background:var(--red);border-color:var(--red)}
+.cat-icon{font-size:22px}
+.cat-name{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--lgray);text-transform:uppercase;text-align:center}
+.cat-btn.sel .cat-name{color:var(--white)}
+.cat-btn:hover .cat-name{color:var(--cream)}
+.pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.pkg-card{background:var(--bg);border:2px solid var(--border);padding:24px 20px;cursor:pointer;transition:all .18s;position:relative}
+.pkg-card:hover{border-color:var(--gold)}
+.pkg-card.sel{border-color:var(--red);background:#FEF6F5}
+.pkg-card.sel::after{content:'✓';position:absolute;top:12px;right:12px;background:var(--red);color:var(--white);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700}
+.pkg-tag{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.pkg-name{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);margin-bottom:8px}
+.pkg-price{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:var(--red);margin-bottom:4px}
+.pkg-orig{font-size:12px;color:var(--lgray);text-decoration:line-through;margin-bottom:14px}
+.pkg-features{list-style:none;display:flex;flex-direction:column;gap:7px}
+.pkg-features li{font-size:13px;color:var(--gray);display:flex;align-items:flex-start;gap:7px}
+.pkg-features li::before{content:'—';color:var(--red);flex-shrink:0}
+.pkg-note{background:#1A1610;border-left:3px solid var(--gold);padding:14px 18px;color:var(--lgray);font-size:13px;line-height:1.6}
+.pkg-note strong{color:var(--gold)}
+.form-body{background:var(--bg);padding:36px}
+.f-section{margin-bottom:32px}
+.f-section-title{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.f-row{display:grid;gap:14px;margin-bottom:14px}
+.f-row.c2{grid-template-columns:1fr 1fr}
+.f-field label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:600;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:6px}
+.f-field label .req{color:var(--red)}
+.f-field input,.f-field textarea{width:100%;background:var(--white);border:1px solid var(--border);padding:10px 14px;font-family:'Barlow',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border .15s;border-radius:0;-webkit-appearance:none}
+.f-field input:focus,.f-field textarea:focus{border-color:var(--red)}
+.f-field textarea{resize:vertical;min-height:80px;line-height:1.6}
+.f-hint{font-size:11px;color:var(--lgray);margin-top:5px;font-style:italic}
+.soc-toggle{display:flex;gap:0;margin-bottom:8px}
+.soc-btn{flex:1;padding:9px;border:1px solid var(--border);background:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gray);cursor:pointer;text-transform:uppercase;transition:all .15s}
+.soc-btn:first-child{border-right:none}
+.soc-btn.active{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.photo-area{display:flex;gap:12px;flex-wrap:wrap}
+.photo-slot{border:1.5px dashed var(--border);background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:border-color .15s;overflow:hidden;position:relative}
+.photo-slot:hover{border-color:var(--red)}
+.photo-slot.has-img{border-style:solid;border-color:var(--gold)}
+.photo-slot .ps-icon{font-size:20px;opacity:.4;pointer-events:none}
+.photo-slot .ps-label{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:2px;color:var(--lgray);text-transform:uppercase;text-align:center;pointer-events:none;padding:0 6px}
+.photo-slot input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
+.photo-slot img{width:100%;height:100%;object-fit:cover;display:none;position:absolute;top:0;left:0}
+.photo-slot.has-img img{display:block}
+.photo-slot.has-img .ps-icon,.photo-slot.has-img .ps-label{opacity:0}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;margin-top:32px;gap:16px}
+.btn-back{background:transparent;border:1px solid #333;color:var(--lgray);font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:12px 24px;cursor:pointer;transition:all .15s}
+.btn-back:hover{border-color:var(--lgray);color:var(--cream)}
+.btn-next{background:var(--red);color:var(--white);border:none;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:14px 36px;cursor:pointer;transition:background .15s}
+.btn-next:hover{background:#A02820}
+.btn-next:disabled{background:#555;cursor:not-allowed}
+.success-wrap{text-align:center;padding:60px 20px;animation:fadeIn .4s ease}
+.success-icon{font-size:56px;margin-bottom:20px}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--cream);margin-bottom:12px}
+.success-sub{color:var(--gray);font-size:15px;line-height:1.8;margin-bottom:32px}
+.success-sub strong{color:var(--cream)}
+.success-contact{background:#1A1610;border:1px solid #2A2010;display:inline-block;padding:20px 36px;font-family:'Barlow Condensed',sans-serif;font-size:16px;color:var(--cream);letter-spacing:2px}
+.success-contact strong{color:var(--gold);display:block;font-size:24px;margin-bottom:4px}
+@media(max-width:640px){
+  .hdr{padding:16px 20px}
+  .progress{padding:0 10px}
+  .prog-step span:last-child{display:none}
+  .wrap{padding:24px 14px 60px}
+  .cat-grid{grid-template-columns:repeat(3,1fr)}
+  .pkg-grid{grid-template-columns:1fr}
+  .f-row.c2{grid-template-columns:1fr}
+  .form-body{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="logo-u">URBAN</span>
+  <span class="logo-b">UB</span>
+  <div class="hdr-tag">Paid Булан · №001</div>
+</div>
+
+<div class="progress">
+  <div class="prog-step active" id="prog1"><div class="prog-num">1</div><span>Категори</span></div>
+  <div class="prog-step" id="prog2"><div class="prog-num">2</div><span>Байршил</span></div>
+  <div class="prog-step" id="prog3"><div class="prog-num">3</div><span>Мэдээлэл</span></div>
+</div>
+
+<!-- S1: CATEGORY -->
+<div class="screen active" id="s1">
+  <div class="wrap">
+    <div class="screen-title">Категориоо сонгоно уу</div>
+    <div class="screen-sub">Urban UB-ийн 15 paid буланд таны бизнес хаана харагдах вэ?</div>
+    <div class="cat-grid">
+      <button class="cat-btn" data-cat="UB EATS" onclick="selCat(this)"><span class="cat-icon">🍽️</span><span class="cat-name">UB EATS</span></button>
+      <button class="cat-btn" data-cat="UB BREW" onclick="selCat(this)"><span class="cat-icon">☕</span><span class="cat-name">UB BREW</span></button>
+      <button class="cat-btn" data-cat="UB AFTER DARK" onclick="selCat(this)"><span class="cat-icon">🌙</span><span class="cat-name">UB AFTER DARK</span></button>
+      <button class="cat-btn" data-cat="UB BEATS" onclick="selCat(this)"><span class="cat-icon">🎵</span><span class="cat-name">UB BEATS</span></button>
+      <button class="cat-btn" data-cat="UB PLAY" onclick="selCat(this)"><span class="cat-icon">🎬</span><span class="cat-name">UB PLAY</span></button>
+      <button class="cat-btn" data-cat="UB OUT" onclick="selCat(this)"><span class="cat-icon">🎪</span><span class="cat-name">UB OUT</span></button>
+      <button class="cat-btn" data-cat="UB STYLE" onclick="selCat(this)"><span class="cat-icon">👗</span><span class="cat-name">UB STYLE</span></button>
+      <button class="cat-btn" data-cat="UB GLOW" onclick="selCat(this)"><span class="cat-icon">✨</span><span class="cat-name">UB GLOW</span></button>
+      <button class="cat-btn" data-cat="UB FIT" onclick="selCat(this)"><span class="cat-icon">💪</span><span class="cat-name">UB FIT</span></button>
+      <button class="cat-btn" data-cat="UB READS" onclick="selCat(this)"><span class="cat-icon">📖</span><span class="cat-name">UB READS</span></button>
+      <button class="cat-btn" data-cat="UB AWAY" onclick="selCat(this)"><span class="cat-icon">🗺️</span><span class="cat-name">UB AWAY</span></button>
+      <button class="cat-btn" data-cat="UB BUILD" onclick="selCat(this)"><span class="cat-icon">📈</span><span class="cat-name">UB BUILD</span></button>
+      <button class="cat-btn" data-cat="UB FIX" onclick="selCat(this)"><span class="cat-icon">🔧</span><span class="cat-name">UB FIX</span></button>
+      <button class="cat-btn" data-cat="UB HOME" onclick="selCat(this)"><span class="cat-icon">🏠</span><span class="cat-name">UB HOME</span></button>
+      <button class="cat-btn" data-cat="UB TECH" onclick="selCat(this)"><span class="cat-icon">📱</span><span class="cat-name">UB TECH</span></button>
+    </div>
+    <div class="nav-bar" style="justify-content:flex-end">
+      <button class="btn-next" id="btn1next" disabled onclick="goTo(2)">Үргэлжлүүлэх →</button>
+    </div>
+  </div>
+</div>
+
+<!-- S2: PACKAGE -->
+<div class="screen" id="s2">
+  <div class="wrap">
+    <div class="screen-title">Байршлаа сонгоно уу</div>
+    <div class="screen-sub" id="s2sub">Сонгосон категори дотор таны бизнес хэрхэн гарахыг шийдэнэ үү.</div>
+    <div class="pkg-grid">
+      <div class="pkg-card" data-pkg="featured" onclick="selPkg(this)">
+        <div class="pkg-tag">⭐ Онцлох</div>
+        <div class="pkg-name">Featured</div>
+        <div class="pkg-price">600,000₮</div>
+        <div class="pkg-orig">Жирийн үнэ: 1,000,000₮</div>
+        <ul class="pkg-features">
+          <li>2 нүүр spread</li>
+          <li>Зүүн нүүр — том зураг</li>
+          <li>Тайлбар, хаяг, сошиал</li>
+          <li>Категорид ганц байршил</li>
+        </ul>
+      </div>
+      <div class="pkg-card" data-pkg="new" onclick="selPkg(this)">
+        <div class="pkg-tag">🆕 Шинээр</div>
+        <div class="pkg-name">New</div>
+        <div class="pkg-price">400,000₮</div>
+        <div class="pkg-orig">Жирийн үнэ: 800,000₮</div>
+        <ul class="pkg-features">
+          <li>1 нүүр</li>
+          <li>Шинэ нээлтийн танилцуулга</li>
+          <li>Зураг, хаяг, сошиал</li>
+          <li>Категорид ганц байршил</li>
+        </ul>
+      </div>
+      <div class="pkg-card" data-pkg="musttry" onclick="selPkg(this)">
+        <div class="pkg-tag">📋 Шилдэг жагсаалт</div>
+        <div class="pkg-name">Must Try</div>
+        <div class="pkg-price">100,000₮</div>
+        <div class="pkg-orig">Жирийн үнэ: 200,000₮</div>
+        <ul class="pkg-features">
+          <li>Жагсаалтад 1 мөр</li>
+          <li>Нэр, хаяг, утас</li>
+          <li>3 дугаар дараалан → 20% хөнгөлөлт</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pkg-note">
+      <strong>🔥 Бета дугаар — 50% хямдрал.</strong>
+      Urban UB-ийн анхны дугаарт бүх байршилд бета үнэ мөрдөгдөнө. 2-р дугааргаас жирийн үнэ.
+    </div>
+    <div class="nav-bar">
+      <button class="btn-back" onclick="goTo(1)">← Буцах</button>
+      <button class="btn-next" id="btn2next" disabled onclick="goTo(3)">Мэдээлэл бөглөх →</button>
+    </div>
+  </div>
+</div>
+
+<!-- S3: FORM -->
+<div class="screen" id="s3">
+  <div class="wrap">
+    <div class="screen-title" id="s3title">Мэдээлэл бөглөнө үү</div>
+    <div class="screen-sub" id="s3sub"></div>
+    <div class="form-body" id="formBody"></div>
+    <div class="nav-bar">
+      <button class="btn-back" onclick="goTo(2)">← Буцах</button>
+      <button class="btn-next" onclick="submitForm()">📤 Татаж авах</button>
+    </div>
+  </div>
+</div>
+
+<!-- S4: SUCCESS -->
+<div class="screen" id="s4">
+  <div class="wrap">
+    <div class="success-wrap">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Амжилттай илгээлээ!</div>
+      <div class="success-sub">
+        Таны мэдээлэл <strong>saruulxanleo@gmail.com</strong> руу илгээгдлээ.<br>
+        Редакц тантай удахгүй холбогдох болно.
+      </div>
+      <div class="success-contact">
+        <strong>+976 9808 3073</strong>
+        WhatsApp · info@urbanub.mn
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let cat='',pkg='',socActive='instagram';
+
+function goTo(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  ['prog1','prog2','prog3'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.classList.remove('active','done');
+    if(i+1<n)el.classList.add('done');
+    if(i+1===n)el.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===3)buildForm();
+}
+
+function selCat(btn){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  cat=btn.dataset.cat;
+  document.getElementById('btn1next').disabled=false;
+  document.getElementById('s2sub').textContent=cat+' буланд таны бизнес хэрхэн гарахыг сонгоно уу.';
+}
+
+function selPkg(card){
+  document.querySelectorAll('.pkg-card').forEach(c=>c.classList.remove('sel'));
+  card.classList.add('sel');
+  pkg=card.dataset.pkg;
+  document.getElementById('btn2next').disabled=false;
+}
+
+function setSoc(type){
+  socActive=type;
+  document.getElementById('socInsta').classList.toggle('active',type==='instagram');
+  document.getElementById('socFb').classList.toggle('active',type==='facebook');
+  const ph=document.getElementById('fSocial');
+  if(ph)ph.placeholder=type==='instagram'?'@example.ub':'facebook.com/example';
+}
+
+function photoSlot(id,label,w,h){
+  return `<label class="photo-slot" id="ps_${id}" style="width:${w};height:${h}">
+    <span class="ps-icon">📷</span>
+    <span class="ps-label">${label}</span>
+    <input type="file" id="fi_${id}" accept="image/*" onchange="prevPhoto('${id}')">
+    <img id="pi_${id}" alt="">
+  </label>`;
+}
+
+function prevPhoto(id){
+  const f=document.getElementById('fi_'+id).files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    document.getElementById('pi_'+id).src=e.target.result;
+    document.getElementById('ps_'+id).classList.add('has-img');
+  };
+  r.readAsDataURL(f);
+}
+
+function buildForm(){
+  const prices={featured:'600,000₮',new:'400,000₮',musttry:'100,000₮'};
+  const pkgLabel={featured:'⭐ Онцлох (Featured)',new:'🆕 Шинээр (New)',musttry:'📋 Шилдэг жагсаалт (Must Try)'};
+  document.getElementById('s3title').textContent=cat+' · '+pkgLabel[pkg];
+  document.getElementById('s3sub').textContent='Бета үнэ: '+prices[pkg]+'  ·  * тэмдэгтэй талбарыг заавал бөглөнө үү.';
+
+  let h='';
+
+  if(pkg==='featured'||pkg==='new'){
+    const ph=pkg==='featured'?'2–3 өгүүлбэр. Онцлог, давуу тал, яагаад сонирхолтой вэ?':'1–2 өгүүлбэр. Шинэ юу нь онцлог вэ?';
+    h+=`<div class="f-section">
+      <div class="f-section-title">Үндсэн мэдээлэл</div>
+      <div class="f-row"><div class="f-field"><label>Газар / Брэндийн нэр <span class="req">*</span></label><input type="text" id="fName" placeholder="жишээ нь: Modern Nomads"></div></div>
+      <div class="f-row"><div class="f-field"><label>Танилцуулга <span class="req">*</span></label><textarea id="fDesc" rows="3" placeholder="${ph}"></textarea></div></div>
+      <div class="f-row c2">
+        <div class="f-field"><label>Хаяг <span class="req">*</span></label><input type="text" id="fAddr" placeholder="Дүүрэг, хороо, гудамж"></div>
+        <div class="f-field"><label>Утас <span class="req">*</span></label><input type="text" id="fPhone" placeholder="9900 0000"></div>
+      </div>
+      <div class="f-row c2">
+        <div class="f-field"><label>Цагийн хуваарь</label><input type="text" id="fHours" placeholder="10:00 – 22:00"></div>
+        <div class="f-field">
+          <label>Идэвхтэй сошиал хуудас</label>
+          <div class="soc-toggle">
+            <button class="soc-btn active" id="socInsta" onclick="setSoc('instagram')">Instagram</button>
+            <button class="soc-btn" id="socFb" onclick="setSoc('facebook')">Facebook</button>
+          </div>
+          <input type="text" id="fSocial" placeholder="@example.ub">
+        </div>
+      </div>
+    </div>
+    <div class="f-section">
+      <div class="f-section-title">Зурагнууд</div>
+      <div class="photo-area">
+        ${photoSlot('p1','Лого','80px','80px')}
+        ${photoSlot('p2','Зураг 1','160px','120px')}
+        ${photoSlot('p3','Зураг 2','160px','120px')}
+      </div>
+      <div class="f-hint">PNG, JPG · 300 DPI · Хамгийн багадаа 1MB</div>
+    </div>
+    <div class="f-section">
+      <div class="f-section-title">📁 Зургийн Drive линк</div>
+      <div class="f-row"><div class="f-field">
+        <label>Google Drive фолдерын линк <span class="req">*</span></label>
+        <input type="text" id="fDrive" placeholder="https://drive.google.com/drive/folders/...">
+        <div class="f-hint">Зургаа Google Drive-д upload хийгээд, фолдерыг "Линкийг мэддэг хүн бүр харах боломжтой" гэж тохируулаад линкийг энд оруулна уу.</div>
+      </div></div>
+    </div>`;
+  }
+
+  if(pkg==='musttry'){
+    h+=`<div class="f-section">
+      <div class="f-section-title">Үндсэн мэдээлэл</div>
+      <div class="f-row c2">
+        <div class="f-field"><label>Газар / Брэндийн нэр <span class="req">*</span></label><input type="text" id="fName" placeholder="жишээ нь: Modern Nomads"></div>
+        <div class="f-field"><label>Утас <span class="req">*</span></label><input type="text" id="fPhone" placeholder="9900 0000"></div>
+      </div>
+      <div class="f-row"><div class="f-field"><label>Хаяг <span class="req">*</span></label><input type="text" id="fAddr" placeholder="Дүүрэг, хороо, байршил"></div></div>
+      <div class="f-row"><div class="f-field"><label>Товч тайлбар (1 өгүүлбэр)</label><input type="text" id="fDesc" placeholder="жишээ нь: Хотын хамгийн шинэ cold brew кофе"></div></div>
+    </div>`;
+  }
+
+  h+=`<div class="f-section">
+    <div class="f-section-title">Холбоо барих</div>
+    <div class="f-row c2">
+      <div class="f-field"><label>Таны нэр <span class="req">*</span></label><input type="text" id="fCName" placeholder="Нэр, овог"></div>
+      <div class="f-field"><label>Утас <span class="req">*</span></label><input type="text" id="fCPhone" placeholder="9900 0000"></div>
+    </div>
+  </div>`;
+
+  document.getElementById('formBody').innerHTML=h;
+}
+
+function v(id){return(document.getElementById(id)||{}).value||''}
+
+async function submitForm(){
+  if(!v('fName').trim()||!v('fPhone').trim()||!v('fCName').trim()||!v('fCPhone').trim()){
+    alert('* тэмдэгтэй талбаруудыг бөглөнө үү');return;
+  }
+
+  const btn=document.querySelector('#s3 .btn-next');
+  btn.disabled=true;
+  btn.textContent='⏳ Илгээж байна...';
+
+  const pkgN={featured:'Онцлох (Featured) — 600,000₮ бета',new:'Шинээр (New) — 400,000₮ бета',musttry:'Шилдэг жагсаалт (Must Try) — 100,000₮ бета'};
+  const soc=socActive==='instagram'?'Instagram':'Facebook';
+
+  // Send to Formspree
+  const payload={
+    _subject: `Urban UB — ${cat} — ${v('fName')}`,
+    Категори: cat,
+    Байршил: pkgN[pkg],
+    Огноо: new Date().toLocaleString('mn-MN'),
+    Нэр: v('fName'),
+    Утас: v('fPhone'),
+    Хаяг: v('fAddr'),
+    Тайлбар: v('fDesc'),
+    Цаг: v('fHours'),
+    [soc]: v('fSocial'),
+    'Зургийн Drive линк': v('fDrive')||'',
+    'Холбоо барих нэр': v('fCName'),
+    'Холбоо барих утас': v('fCPhone'),
+  };
+
+  try {
+    const res = await fetch('https://formspree.io/f/mlgzkzej', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(data.ok || res.ok){
+      goTo(4);
+    } else {
+      throw new Error('failed');
+    }
+  } catch(e){
+    alert('Алдаа гарлаа. Дахин оролдоно уу эсвэл +976 9808 3073 руу холбогдоно уу.');
+    btn.disabled=false;
+    btn.textContent='📤 Илгээх';
+  }
+}
+</script>
+</body>
+</html>
